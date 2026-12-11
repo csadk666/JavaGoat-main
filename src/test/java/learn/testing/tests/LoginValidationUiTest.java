@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("ui")
 @Tag("ui-auto")
+@Tag("ui-smoke")
 public class LoginValidationUiTest {
     // 测试密码有值,只留下用户名为空
     @Test
