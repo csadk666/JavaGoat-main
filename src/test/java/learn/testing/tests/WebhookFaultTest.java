@@ -1,6 +1,12 @@
 package learn.testing.tests;
 
 import learn.testing.config.TestConfig;
+import learn.testing.config.OrderTestProfileResolver;
+import learn.testing.client.LoginClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.web.server.LocalServerPort;
+import top.whgojp.Application;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.hamcrest.Matchers;
@@ -14,12 +20,23 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 
+@ActiveProfiles(resolver = OrderTestProfileResolver.class)
+@SpringBootTest(classes = Application.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "spring.config.additional-location=optional:file:./.local/")
 @Tag("api")
 public class WebhookFaultTest {
     private WireMockServer webhookMock;
+    @LocalServerPort
+    private int port;
+    private String base;
+    private String sessionId;
     
     @BeforeEach
     void startMock(){
+        base = "http://localhost:" + port;
+        String username = TestConfig.required("TEST_USERNAME");
+        sessionId = LoginClient.login(base, username, TestConfig.passwordFor(username)).getSessionId();
         webhookMock  = new WireMockServer(options().dynamicPort());
         webhookMock.start();
         System.out.println("Webhook Mock 地址：" + webhookMock.baseUrl());
@@ -45,8 +62,8 @@ public class WebhookFaultTest {
         System.out.println("模拟目标地址：" + targetUrl);
 
         given()
-                .baseUri(TestConfig.getBaseUrl())
-                .cookie("JSESSIONID", TestConfig.getSessionId())
+                .baseUri(base)
+                .cookie("JSESSIONID", sessionId)
                 .redirects().follow(false)
                 .header("X-Role", "admin")
                 .contentType("application/x-www-form-urlencoded")
@@ -76,8 +93,8 @@ public class WebhookFaultTest {
                         + "外部 Webhook 由 WireMock 替代，主动返回 HTTP 500");
 
         given()
-                .baseUri(TestConfig.getBaseUrl())
-                .cookie("JSESSIONID", TestConfig.getSessionId())
+                .baseUri(base)
+                .cookie("JSESSIONID", sessionId)
                 .header("X-Role", "admin")
                 .redirects().follow(false)
                 .contentType("application/x-www-form-urlencoded")
@@ -109,8 +126,8 @@ public class WebhookFaultTest {
                         + "外部 Webhook 由 WireMock 替代，延迟 6000ms 制造读取超时");
 
         given()
-                .baseUri(TestConfig.getBaseUrl())
-                .cookie("JSESSIONID", TestConfig.getSessionId())
+                .baseUri(base)
+                .cookie("JSESSIONID", sessionId)
                 .header("X-Role", "admin")
                 .redirects().follow(false)
                 .contentType("application/x-www-form-urlencoded")

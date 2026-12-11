@@ -2,6 +2,14 @@ name: Order API Tests
 
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite
+        type: choice
+        default: orders
+        options:
+          - orders
+          - api
 
 permissions:
   contents: read
@@ -27,10 +35,10 @@ jobs:
           --health-retries=30
     env:
       TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/javagoat_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
-      TEST_DB_USERNAME: root
-      TEST_DB_PASSWORD: 9d51aff5debb41c1908110bde06292f4
-      TEST_USERNAME: admin
-      TEST_PASSWORD: admin
+      TEST_DB_USERNAME: ci_app
+      TEST_DB_PASSWORD: ci_app_fixture
+      TEST_USERNAME: ci_order
+      TEST_PASSWORD: ci_order_fixture
 
     steps:
       - uses: actions/checkout@v4
@@ -48,9 +56,16 @@ jobs:
             mysql --default-character-set=utf8mb4 -u "$TEST_DB_USERNAME" javagoat_ci < sql/ci-init.sql
 
       - name: Run order integration tests
+        if: inputs.suite == 'orders'
         run: >-
           mvn -B -DskipTests=false -Dtest.profile=ci
           -Dtest=LearningOrderTest -DfailIfNoTests=true test jacoco:report
+
+      - name: Run API group
+        if: inputs.suite == 'api'
+        run: >-
+          mvn -B -DskipTests=false -Dtest.profile=ci
+          -Dgroups=api -DfailIfNoTests=true test jacoco:report
 
       - name: Collect database logs
         if: always()

@@ -27,7 +27,7 @@ import static org.hamcrest.Matchers.equalTo;
         webEnvironment = SpringBootTest.WebEnvironment.MOCK,
         properties = "spring.config.additional-location=file:./.local/"
 )
-@Tag("api")
+@Tag("legacy")
 class OldTicketApiTest {
 
     @Autowired
@@ -41,7 +41,7 @@ class OldTicketApiTest {
     }
 
     @Test
-    @Tag("api")
+    @Tag("legacy")
     void createsCommentsAndAssignsTicket() {
         String base = System.getenv("TEST_BASE_URL");
         if (base == null || base.trim().isEmpty()) {

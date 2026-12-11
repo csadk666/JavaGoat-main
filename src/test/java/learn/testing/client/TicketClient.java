@@ -1,20 +1,21 @@
 package learn.testing.client;
 
 import io.restassured.response.Response;
-import learn.testing.config.TestConfig;
-import org.springframework.boot.web.server.LocalServerPort;
 
 
-import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
 
 public class TicketClient {
-    @LocalServerPort
-    private int port;
-    private final String base= TestConfig.getBaseUrl();
-    private final String sessionId= TestConfig.getSessionId();
+
+    private final String base;
+    private final String sessionId;
+
+    public TicketClient(String base, String sessionId) {
+        this.base = base;
+        this.sessionId = sessionId;
+    }
     public Response createTicket(String title, String content){
         return given()
                 .baseUri(base)

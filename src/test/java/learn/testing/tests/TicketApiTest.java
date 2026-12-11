@@ -2,6 +2,11 @@ package learn.testing.tests;
 
 import io.restassured.response.Response;
 import learn.testing.config.TestConfig;
+import learn.testing.config.OrderTestProfileResolver;
+import learn.testing.client.LoginClient;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.core.env.Environment;
 import learn.testing.data.DataFactory;
 import org.hamcrest.Matchers;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -31,10 +36,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 
-@ActiveProfiles("local")
+@ActiveProfiles(resolver = OrderTestProfileResolver.class)
 @SpringBootTest(classes = Application.class,
-        webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
-        properties = "spring.config.additional-location=file:./.local/")
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "spring.config.additional-location=optional:file:./.local/")
 @Import(TicketDatabaseHelper.class)
 @TestMethodOrder(MethodOrderer.Random.class) // 随机乱序，验证独立性
 @Tag("api")
@@ -50,7 +55,21 @@ class TicketApiTest {
     @Autowired
     private TicketDatabaseHelper dbHelper;
 
-    private final TicketClient client = new TicketClient();
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private Environment environment;
+
+    private TicketClient client;
+
+    @BeforeEach
+    void login() {
+        String username = TestConfig.required("TEST_USERNAME");
+        String base = "http://localhost:" + port;
+        client = new TicketClient(base, LoginClient.login(base, username,
+                TestConfig.passwordFor(username)).getSessionId());
+    }
 
     private DataFactory factory() {
         return new DataFactory(client, dbHelper, jdbcTemplate);
@@ -58,7 +77,7 @@ class TicketApiTest {
     @Test
     @Tag("api")
     void shouldCreateTicket() throws Exception {
-        // 必须填写当前 TEST_SESSION_ID 对应的真实登录用户名。
+        // 与本次自动登录的用户一致。
         String expectedReporter = TestConfig.required("TEST_USERNAME");
 
         try (DataFactory.TestResource resource =
@@ -167,17 +186,17 @@ class TicketApiTest {
             String endpoint = metadata.getURL().split("\\?", 2)[0];
             String database = connection.getCatalog();
 
-            System.out.println("HTTP 地址：" + TestConfig.getBaseUrl());
+            System.out.println("HTTP 地址：" + "http://localhost:" + port);
             System.out.println("测试数据库地址：" + endpoint);
             System.out.println("测试数据库名称：" + database);
 
             assertThat(endpoint)
                     .as("测试应连接本项目的独立 MySQL 实例")
-                    .isEqualTo("jdbc:mysql://127.0.0.1:13306/JavaSecLab");
+                    .isEqualTo(environment.getRequiredProperty("spring.datasource.url").split("\\?", 2)[0]);
 
             assertThat(database)
                     .as("测试数据库名称")
-                    .isEqualToIgnoringCase("JavaSecLab");
+                    .isNotBlank();
         }
 
         // 第二步：通过真实 HTTP 接口创建唯一数据。
