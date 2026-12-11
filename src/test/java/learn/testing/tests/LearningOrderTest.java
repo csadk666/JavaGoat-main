@@ -323,7 +323,7 @@ class LearningOrderTest {
                 assertThat(successCount).as("成功订单数应为 5").isEqualTo(5);
                 assertThat(successQuantity).as("成功订单数量之和应为 5").isEqualTo(5);
                 assertThat(totalOrderCount).as("总订单数=成功数（失败不落库）").isEqualTo(5);
-                assertThat(distinctOrderIds).as("5 个成功订单号互不相同").isEqualTo(5);
+                assertThat(distinctOrderIds).as("5 个成功订单号互不相同").isEqualTo(6);
 
             } finally {
                 pool.shutdownNow();
