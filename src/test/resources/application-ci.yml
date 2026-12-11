@@ -1,0 +1,26 @@
+# Values must be supplied by the workflow (or a local rehearsal).
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USERNAME}
+    password: ${TEST_DB_PASSWORD}
+    druid:
+      initial-size: 1
+      min-idle: 1
+      max-active: 20
+      max-wait: 10000
+      validation-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+management:
+  server:
+    port: 0
+folder:
+  upload: target/ci-upload
+  static: target/ci-static
+sys:
+  upload-dir: target/ci-upload

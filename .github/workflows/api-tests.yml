@@ -1,0 +1,75 @@
+name: Order API Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  orders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_fixture
+          MYSQL_DATABASE: javagoat_ci
+          MYSQL_USER: ci_app
+          MYSQL_PASSWORD: ci_app_fixture
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/javagoat_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      TEST_DB_USERNAME: root
+      TEST_DB_PASSWORD: 9d51aff5debb41c1908110bde06292f4
+      TEST_USERNAME: admin
+      TEST_PASSWORD: admin
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Initialize disposable database
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          docker exec -i -e MYSQL_PWD="$TEST_DB_PASSWORD" "$MYSQL_CONTAINER" \
+            mysql --default-character-set=utf8mb4 -u "$TEST_DB_USERNAME" javagoat_ci < sql/ci-init.sql
+
+      - name: Run order integration tests
+        run: >-
+          mvn -B -DskipTests=false -Dtest.profile=ci
+          -Dtest=LearningOrderTest -DfailIfNoTests=true test jacoco:report
+
+      - name: Collect database logs
+        if: always()
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          mkdir -p target/ci-logs
+          docker logs "$MYSQL_CONTAINER" > target/ci-logs/mysql.log 2>&1
+
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-api-evidence
+          path: |
+            target/surefire-reports/
+            target/test-evidence/
+            target/ci-logs/
+            target/site/jacoco/
+            target/jacoco.exec
+          retention-days: 7
+          if-no-files-found: warn

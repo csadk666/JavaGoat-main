@@ -1,0 +1,156 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "HTTP 200": {
+                "name": "HTTP 200",
+                "path": "::HTTP 200",
+                "id": "b70aee8a9f7a77d66dd70844a901558a",
+                "passes": 600,
+                "fails": 0
+            },
+            "100条资产、负责人正确、ID升序": {
+                "name": "100条资产、负责人正确、ID升序",
+                "path": "::100条资产、负责人正确、ID升序",
+                "id": "943e00566b56390d923c1130d02a402c",
+                "passes": 600,
+                "fails": 0
+            }
+        }
+    },
+    "metrics": {
+        "http_req_receiving": {
+            "avg": 0.946745757071548,
+            "min": 0,
+            "med": 0.9937,
+            "max": 8.1123,
+            "p(90)": 1.5054,
+            "p(95)": 1.6621
+        },
+        "data_sent": {
+            "count": 97362,
+            "rate": 811.2909718210419
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 5.6843840266223005,
+            "min": 2.7045,
+            "med": 5.2877,
+            "max": 30.4588,
+            "p(90)": 6.7296,
+            "p(95)": 7.1454
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        },
+        "http_req_waiting": {
+            "avg": 4.736772545757077,
+            "min": 2.5131,
+            "med": 4.3186,
+            "max": 25.0107,
+            "p(90)": 5.8786,
+            "p(95)": 6.3189
+        },
+        "checks": {
+            "passes": 1200,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_sending": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0008657237936772047,
+            "min": 0,
+            "med": 0,
+            "max": 0.5203
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "iterations": {
+            "rate": 4.999636234800283,
+            "count": 600
+        },
+        "iteration_duration": {
+            "med": 6.4082,
+            "max": 35.1425,
+            "p(90)": 8.0677,
+            "p(95)": 8.662645,
+            "avg": 6.87032866666666,
+            "min": 3.2976
+        },
+        "http_req_duration": {
+            "avg": 5.6843840266223005,
+            "min": 2.7045,
+            "med": 5.2877,
+            "max": 30.4588,
+            "p(90)": 6.7296,
+            "p(95)": 7.1454,
+            "thresholds": {
+                "p(95)<500": false,
+                "p(99)<1000": false
+            }
+        },
+        "http_req_connecting": {
+            "max": 1.5702,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.005317138103161398,
+            "min": 0,
+            "med": 0
+        },
+        "data_received": {
+            "count": 15110943,
+            "rate": 125915.36360800282
+        },
+        "http_reqs": {
+            "count": 601,
+            "rate": 5.007968961858284
+        },
+        "business_success": {
+            "passes": 600,
+            "fails": 0,
+            "thresholds": {
+                "rate>=0.99": false
+            },
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 601,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_blocked": {
+            "min": 0,
+            "med": 0,
+            "max": 1.5702,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.005317138103161398
+        },
+        "vus": {
+            "max": 0,
+            "value": 0,
+            "min": 0
+        },
+        "dropped_iterations": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        }
+    }
+}

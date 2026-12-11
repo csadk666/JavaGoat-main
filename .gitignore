@@ -1,0 +1,66 @@
+### Java / Maven ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+### IDE / 编辑器 ###
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+# Eclipse
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+# VS Code
+.vscode/
+
+### 操作系统 ###
+# Mac OS
+.DS_Store
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+### 本地运行环境与敏感配置 ###
+# 日志目录
+/logs/
+*.log
+
+# 私有 / 本地数据库配置 (千万别推上去)
+src/main/resources/application-aliyun.yml
+src/main/resources/application-local.yml
+src/main/resources/application-dev.yml
+.env
+*.env
+
+# 本地测试临时文件、上传文件、挂载目录
+/.local/
+/tmp/
+/temp/
+/uploads/
+
+# 数据库本地数据文件（如果你用 H2 或本地 SQLite）
+*.db
+*.sqlite

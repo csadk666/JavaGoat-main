@@ -1,0 +1,45 @@
+name: Java Quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Unit tests and coverage
+        run: >
+          mvn -B
+          -DskipTests=false
+          -Dgroups=unit
+          -DfailIfNoTests=true
+          clean verify
+
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-evidence
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/jacoco.exec
+          retention-days: 7
+          if-no-files-found: warn
