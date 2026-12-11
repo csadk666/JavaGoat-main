@@ -1,7 +1,7 @@
 # JavaGoat
 
 #start
-cd C:\Users\ccc\Desktop\Test\JavaGoat-main
+cd .\JavaGoat-main
 .\start-local.cmd
 
 A Java vulnerability lab derived from [JavaSecLab](https://github.com/whgojp/JavaSecLab). At runtime it looks like an internal IT service desk named **StackDesk**. Vulnerabilities sit in tickets, assets, wiki, reimbursements, and SSO — they have to be found by audit or testing. The UI is not grouped as “XSS / SQLi / RCE”.
